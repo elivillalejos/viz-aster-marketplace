@@ -5,21 +5,7 @@
 
 import d3Tip from 'd3-tip';
 import {pie, arc, select } from 'd3';
-
-const HTML_ESCAPE_MAP = {
-  '&': '&amp;',
-  '<': '&lt;',
-  '>': '&gt;',
-  '"': '&quot;',
-  "'": '&#39;'
-};
-
-function escapeHtml(value) {
-  if (value == null) {
-    return '';
-  }
-  return String(value).replace(/[&<>"']/g, char => HTML_ESCAPE_MAP[char]);
-}
+import {formatTooltipHtml} from './tooltip';
 
 looker.plugins.visualizations.add({
     //plot and series (colors)
@@ -335,10 +321,7 @@ looker.plugins.visualizations.add({
       let _tip = d3Tip()
         .attr('class', 'd3-tip')
         .offset([0, 0])
-        .html(function(d, data) {
-           const datum = (data && data.data) || (d && d.data) || {};
-           return escapeHtml(datum.label) + ": <span style='color:orangered'>" + escapeHtml(datum.rendered) + "</span>";
-        });
+        .html(formatTooltipHtml);
   
       let _arc = arc()
         .innerRadius(innerRadius)
