@@ -18,9 +18,7 @@ function escapeHtml(value) {
   if (value == null) {
     return '';
   }
-  return String(value).replace(/[&<>"']/g, function(char) {
-    return HTML_ESCAPE_MAP[char];
-  });
+  return String(value).replace(/[&<>"']/g, char => HTML_ESCAPE_MAP[char]);
 }
 
 looker.plugins.visualizations.add({
@@ -338,7 +336,7 @@ looker.plugins.visualizations.add({
         .attr('class', 'd3-tip')
         .offset([0, 0])
         .html(function(d, data) {
-           const datum = data && data.data ? data.data : (d && d.data ? d.data : {});
+           const datum = (data && data.data) || (d && d.data) || {};
            return escapeHtml(datum.label) + ": <span style='color:orangered'>" + escapeHtml(datum.rendered) + "</span>";
         });
   
