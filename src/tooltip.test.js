@@ -49,12 +49,33 @@ test('formatTooltipHtml escapes special characters in both label and value', () 
     result,
     "&lt;b&gt;Region&lt;/b&gt; &amp; &quot;A&quot;: <span style='color:orangered'>&lt;/span&gt;&lt;i&gt;10&lt;/i&gt;</span>"
   );
+
+  const attrResult = formatTooltipHtml(
+    {},
+    {data: {label: '<img src="x" alt="Q1 \'26">', rendered: '&lt;b&gt;'}}
+  );
+  assert.equal(
+    attrResult,
+    "&lt;img src=&quot;x&quot; alt=&quot;Q1 &#39;26&quot;&gt;: <span style='color:orangered'>&amp;lt;b&amp;gt;</span>"
+  );
 });
 
-test('formatTooltipHtml preserves numeric 0 and omits empty prefix for nullish labels', () => {
+test('escapeHtml escapes element attributes and pre-escaped entities in a single pass', () => {
+  assert.equal(
+    escapeHtml('<img src="x" title="A & \'B\'">'),
+    '&lt;img src=&quot;x&quot; title=&quot;A &amp; &#39;B&#39;&quot;&gt;'
+  );
+  assert.equal(escapeHtml('&lt;b&gt;'), '&amp;lt;b&amp;gt;');
+});
+
+test('formatTooltipHtml preserves numeric 0 and handles empty or nullish values', () => {
   assert.equal(
     formatTooltipHtml({}, {data: {label: 0, rendered: 0}}),
     "0: <span style='color:orangered'>0</span>"
+  );
+  assert.equal(
+    formatTooltipHtml({}, {data: {label: '', rendered: '10'}}),
+    "<span style='color:orangered'>10</span>"
   );
   assert.equal(
     formatTooltipHtml({}, {data: {label: null, rendered: '50'}}),
@@ -63,6 +84,14 @@ test('formatTooltipHtml preserves numeric 0 and omits empty prefix for nullish l
   assert.equal(
     formatTooltipHtml({}, {data: {label: undefined, rendered: '25'}}),
     "<span style='color:orangered'>25</span>"
+  );
+  assert.equal(
+    formatTooltipHtml({}, {data: {label: 'North', rendered: null}}),
+    "North: <span style='color:orangered'></span>"
+  );
+  assert.equal(
+    formatTooltipHtml({}, {data: {label: 'North', rendered: undefined}}),
+    "North: <span style='color:orangered'></span>"
   );
   assert.equal(
     formatTooltipHtml(undefined, undefined),
