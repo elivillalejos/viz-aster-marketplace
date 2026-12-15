@@ -6,6 +6,23 @@
 import d3Tip from 'd3-tip';
 import {pie, arc, select } from 'd3';
 
+const HTML_ESCAPE_MAP = {
+  '&': '&amp;',
+  '<': '&lt;',
+  '>': '&gt;',
+  '"': '&quot;',
+  "'": '&#39;'
+};
+
+function escapeHtml(value) {
+  if (value == null) {
+    return '';
+  }
+  return String(value).replace(/[&<>"']/g, function(char) {
+    return HTML_ESCAPE_MAP[char];
+  });
+}
+
 looker.plugins.visualizations.add({
     //plot and series (colors)
     options: {
@@ -321,7 +338,8 @@ looker.plugins.visualizations.add({
         .attr('class', 'd3-tip')
         .offset([0, 0])
         .html(function(d, data) {
-           return data.data.label + ": <span style='color:orangered'>" + data.data.rendered + "</span>";
+           const datum = data && data.data ? data.data : (d && d.data ? d.data : {});
+           return escapeHtml(datum.label) + ": <span style='color:orangered'>" + escapeHtml(datum.rendered) + "</span>";
         });
   
       let _arc = arc()
