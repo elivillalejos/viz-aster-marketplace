@@ -21,45 +21,61 @@ function compileAsterBundle() {
         fs.rmSync(tmpDir, { recursive: true, force: true });
       }
     };
-    const compiler = webpack({
-      mode: "development",
-      devtool: false,
-      entry: path.resolve(__dirname, "aster_plot_src.js"),
-      output: {
-        filename: "bundle.js",
-        path: tmpDir,
-        library: "aster_plot",
-        libraryTarget: "umd",
-      },
-    });
-    compiler.run((err, stats) => {
-      const finish = (finalErr, code) => {
-        compiler.close((closeErr) => {
-          cleanup();
-          const firstErr = finalErr || closeErr;
-          if (firstErr) {
-            reject(firstErr);
-          } else {
-            resolve(code);
+    try {
+      const compiler = webpack({
+        mode: "development",
+        devtool: false,
+        entry: path.resolve(__dirname, "aster_plot_src.js"),
+        output: {
+          filename: "bundle.js",
+          path: tmpDir,
+          library: "aster_plot",
+          libraryTarget: "umd",
+        },
+      });
+      compiler.run((err, stats) => {
+        const finish = (finalErr, code) => {
+          const settle = (closeErr) => {
+            cleanup();
+            const firstErr = finalErr || closeErr;
+            if (firstErr) {
+              reject(firstErr);
+            } else {
+              resolve(code);
+            }
+          };
+          try {
+            compiler.close(settle);
+          } catch (closeErr) {
+            settle(closeErr);
           }
-        });
-      };
+        };
 
-      if (err) {
-        finish(err);
-        return;
-      }
-      if (stats.hasErrors()) {
-        finish(new Error(stats.toString("errors-only")));
-        return;
-      }
-      try {
-        const code = fs.readFileSync(path.join(tmpDir, "bundle.js"), "utf8");
-        finish(null, code);
-      } catch (readErr) {
-        finish(readErr);
-      }
-    });
+        if (err) {
+          finish(err);
+          return;
+        }
+        if (!stats || stats.hasErrors()) {
+          finish(
+            new Error(
+              stats
+                ? stats.toString("errors-only")
+                : "Webpack compilation returned no stats"
+            )
+          );
+          return;
+        }
+        try {
+          const code = fs.readFileSync(path.join(tmpDir, "bundle.js"), "utf8");
+          finish(null, code);
+        } catch (readErr) {
+          finish(readErr);
+        }
+      });
+    } catch (syncErr) {
+      cleanup();
+      reject(syncErr);
+    }
   });
 }
 
